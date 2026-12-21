@@ -360,26 +360,26 @@
   const payConfirm = document.getElementById("pay-confirm");
 
   function fmtMoney(num) {
-    return "$" + num.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return num.toLocaleString("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
   }
 
   function updateSummary() {
     const ram = selectedStorage === "256GB" ? "12GB RAM" : "16GB RAM";
-    const configFinal = tradeIn ? basePrice - 450 : basePrice;
+    const configFinal = tradeIn ? basePrice - 35000 : basePrice;
 
     // Update Configurator summary card
     if (summaryFinish) summaryFinish.textContent = selectedFinish;
     if (summaryStorage) summaryStorage.textContent = `${selectedStorage} · ${ram}`;
-    if (summaryPrice) summaryPrice.textContent = `$${configFinal.toLocaleString("en-US")}`;
+    if (summaryPrice) summaryPrice.textContent = fmtMoney(configFinal);
     if (summaryTradeInRow) summaryTradeInRow.classList.toggle("hidden", !tradeIn);
 
     // Sync Cart & Checkout section
     const sub = qty * basePrice;
-    const careCost = care ? 149 * qty : 0;
-    const tradeCredit = tradeIn ? 450 : 0;
+    const careCost = care ? 12000 * qty : 0;
+    const tradeCredit = tradeIn ? 35000 : 0;
     const taxable = Math.max(0, sub + careCost - tradeCredit);
-    const tax = taxable * 0.085;
-    const total = taxable + tax;
+    const tax = 0;
+    const total = taxable;
 
     if (cartCountLabel) {
       cartCountLabel.textContent = `01 / YOUR CART (${qty} ${qty === 1 ? "ITEM" : "ITEMS"})`;
@@ -388,15 +388,15 @@
       cartVariantDesc.textContent = `${selectedStorage} NVMe · ${ram} · ${selectedFinish} · Unlocked 5G + S-Pen`;
     }
     if (qtyVal) qtyVal.textContent = String(qty);
-    if (itemSubtotal) itemSubtotal.textContent = "$" + sub.toLocaleString("en-US");
+    if (itemSubtotal) itemSubtotal.textContent = fmtMoney(sub);
     if (sumSubtotal) sumSubtotal.textContent = fmtMoney(sub);
     if (sumCareRow) sumCareRow.classList.toggle("hidden", !care);
     if (sumCareAmt) sumCareAmt.textContent = fmtMoney(careCost);
     if (sumTradeInRow) sumTradeInRow.classList.toggle("hidden", !tradeIn);
-    if (sumTax) sumTax.textContent = fmtMoney(tax);
+    if (sumTax) sumTax.textContent = "Included";
     if (sumTotal) sumTotal.textContent = fmtMoney(total);
     if (payBtnLabel) payBtnLabel.textContent = `Pay ${fmtMoney(total)}`;
-    if (monthlyRate) monthlyRate.textContent = `$${(total / 24).toFixed(2)}/mo`;
+    if (monthlyRate) monthlyRate.textContent = `${fmtMoney(total / 24)}/mo`;
     if (payConfirm) payConfirm.classList.add("hidden");
   }
 
@@ -501,7 +501,7 @@
       } else {
         careBtn.classList.remove("bg-primary", "text-on-primary", "border-primary");
         careBtn.classList.add("bg-surface", "text-on-surface", "border-outline-variant");
-        careBtn.querySelector("span").textContent = "Add +$149";
+        careBtn.querySelector("span").textContent = "Add +₹12,000";
       }
       updateSummary();
     });
@@ -530,9 +530,9 @@
     paySubmit.addEventListener("click", () => {
       const ram = selectedStorage === "256GB" ? "12GB RAM" : "16GB RAM";
       const sub = qty * basePrice;
-      const careCost = care ? 149 * qty : 0;
-      const tradeCredit = tradeIn ? 450 : 0;
-      const total = Math.max(0, sub + careCost - tradeCredit) * 1.085;
+      const careCost = care ? 12000 * qty : 0;
+      const tradeCredit = tradeIn ? 35000 : 0;
+      const total = Math.max(0, sub + careCost - tradeCredit);
       payConfirm.textContent = `Demo Order #S25U-90412 Confirmed · ${qty}× ${selectedFinish} (${selectedStorage}, ${ram}) · ${fmtMoney(total)}`;
       payConfirm.classList.remove("hidden");
     });
